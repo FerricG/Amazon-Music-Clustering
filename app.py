@@ -354,6 +354,19 @@ def page_clustering(df):
             "preferred for practical use cases like playlist generation."
         )
 
+    # Hierarchical context box
+    if algo == "Hierarchical":
+        st.info(
+            "Note: Hierarchical (Ward linkage) produces 3 clusters nearly "
+            "identical to K-Means. Silhouette (0.245) is marginally higher "
+            "than K-Means (0.243), but Davies-Bouldin (1.567) is slightly "
+            "worse (K-Means: 1.550), indicating comparable cluster quality. "
+            "Because Ward linkage is O(n^2) in memory, it was fitted on an "
+            "8,000-song sample and propagated via nearest-centroid assignment. "
+            "K-Means is preferred for its full-dataset scalability, lower "
+            "computational cost, and equivalent clustering quality."
+        )
+
     st.markdown("### PCA Cluster Visualization")
     X_pca, var_ratio = get_pca_data(df, avail)
     fig, ax = plt.subplots(figsize=(10, 7))
