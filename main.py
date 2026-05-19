@@ -158,13 +158,17 @@ def main():
     with Timer("Parallel k-search"):
         results = Parallel(n_jobs=-1, prefer="threads")(
             delayed(_fit_k)(X, k) for k in k_range)
-        results.sort(key=lambda r: r[0])
+        results = [r for r in results if r is not None]
+        if len(results) != len(k_range):
+            missing = len(k_range) - len(results)
+            raise RuntimeError(f"Parallel k-search failed for {missing} k values")
+        results = sorted(results, key=lambda r: r[0])
         inertias = [r[1] for r in results]
         sil_scores = [r[2] for r in results]
         for k, inertia, sil in results:
             print(f"    k={k:2d}  |  Inertia: {inertia:>12,.1f}  |  Silhouette: {sil:.4f}")
 
-    best_k_auto = k_range[int(np.argmax(sil_scores))]
+    best_k_auto = results[int(np.argmax(sil_scores))][0]
     print(f"\n  --> Auto-selected k = {best_k_auto} (silhouette = {max(sil_scores):.4f})")
 
     # =================================================================
@@ -299,7 +303,9 @@ def main():
             n = max(1, int(tsne_target * len(cluster_idx) / len(kmeans_labels)))
             chosen = resample(cluster_idx, n_samples=n,
                               random_state=RANDOM_STATE, replace=False)
-            tsne_sample_idx.extend(chosen.tolist())
+            if chosen is None:
+                continue
+            tsne_sample_idx.extend(list(chosen))
         tsne_sample_idx = np.array(tsne_sample_idx)
         tsne = TSNE(n_components=2, random_state=RANDOM_STATE,
                      perplexity=50, max_iter=1000, learning_rate="auto")

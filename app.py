@@ -470,7 +470,8 @@ def page_profiles(df):
         )
         fig.patch.set_facecolor("#1a1a2e")
         ax.set_facecolor("#1a1a2e")
-        color = CLUSTER_COLORS[sel_c % len(CLUSTER_COLORS)]
+        idx = cluster_ids.index(sel_c) if sel_c in cluster_ids else 0
+        color = CLUSTER_COLORS[idx % len(CLUSTER_COLORS)]
         ax.fill(angs, vals, color=color, alpha=0.25)
         ax.plot(angs, vals, color=color, linewidth=2.5)
         ax.set_xticks(angs[:-1])
@@ -693,8 +694,7 @@ def page_recommender(df):
     result_df = df.loc[top_df_indices, result_cols].copy()
     result_df["similarity_score"] = (1 / (1 + top_dists)).round(4)
     result_df = result_df.reset_index(drop=True)
-    result_df.index = range(1, len(result_df) + 1)
-    result_df.index.name = "Rank"
+    result_df.index = pd.Index(range(1, len(result_df) + 1), name="Rank")
 
     st.dataframe(result_df)
 

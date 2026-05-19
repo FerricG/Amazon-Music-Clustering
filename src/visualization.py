@@ -264,8 +264,8 @@ def plot_silhouette_diagram(X, labels, sample_size=15000):
     # Downsample for speed — silhouette_samples is expensive
     X_s, labels_s = _sample_data(X, labels, sample_size)
 
-    sample_silhouette_values = silhouette_samples(X_s, labels_s)
-    avg_score = np.mean(sample_silhouette_values)
+    sample_silhouette_values = np.asarray(silhouette_samples(X_s, labels_s))
+    avg_score = sample_silhouette_values.mean()
 
     fig, ax = plt.subplots(figsize=FIGSIZE_STANDARD)
 
@@ -533,7 +533,7 @@ def plot_cluster_bar_comparison(cluster_profiles):
     for i, (cluster_id, row) in enumerate(normalized.iterrows()):
         offset = (i - n_clusters / 2 + 0.5) * width
         color = CLUSTER_COLORS[i % len(CLUSTER_COLORS)]
-        ax.bar(x + offset, row.values, width,
+        ax.bar(x + offset, row.to_numpy(dtype=float), width,
                label=f"Cluster {cluster_id}",
                color=color, edgecolor="white", linewidth=0.5)
 
@@ -815,7 +815,7 @@ def plot_dendrogram_precomputed(X, method="ward", max_display=30,
 
 
 # =============================================================================
-# New Analysis Visualizations (Fixes 7, 8, 9)
+# New Analysis Visualizations
 # =============================================================================
 def plot_genre_per_cluster(df, label_col="cluster_kmeans", labels_map=None):
     """
@@ -988,7 +988,7 @@ def plot_decade_by_cluster(df, label_col="cluster_kmeans", labels_map=None):
         offset = (i - n_clusters / 2 + 0.5) * width
         color = CLUSTER_COLORS[i % len(CLUSTER_COLORS)]
         lbl = f"C{col}: {labels_map.get(col, col)}" if labels_map else f"Cluster {col}"
-        ax.bar(x + offset, ct[col].values, width, label=lbl,
+        ax.bar(x + offset, ct[col].to_numpy(dtype=float), width, label=lbl,
                color=color, edgecolor='white', linewidth=0.5)
 
     ax.set_xlabel("Decade", fontsize=12)

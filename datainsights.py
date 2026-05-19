@@ -203,7 +203,10 @@ def generate_insights():
     pairs = []
     for i in range(len(available_features)):
         for j in range(i + 1, len(available_features)):
-            r = corr.iloc[i, j]
+            r_value = corr.iloc[i, j]
+            if pd.isna(r_value):
+                continue
+            r = float(np.asarray(r_value).item())
             if abs(r) > 0.3:
                 pairs.append((available_features[i], available_features[j], r))
 
